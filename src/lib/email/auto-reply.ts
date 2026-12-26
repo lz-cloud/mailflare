@@ -5,6 +5,7 @@ import { formatEmailAddress, normalizeEmailAddress } from "@/lib/email/address";
 import { resolveInboundAddress } from "@/lib/email/routing";
 import { sendEmail } from "@/lib/email/send";
 import { SuppressedRecipientError } from "@/lib/deliverability/suppression-utils";
+import { SendQuotaError } from "@/lib/email/send-quota";
 import { newId } from "@/lib/ids";
 import type { MailboxAutoReplyInput } from "./auto-reply-types";
 import { hasListOrBulkPrecedence } from "@/lib/email/bulk-mail";
@@ -82,7 +83,8 @@ export async function sendMailboxAutoReply(
 		});
 	} catch (error) {
 		// The sender bounced or complained before: an out-of-office reply is not worth another bounce.
-		if (error instanceof SuppressedRecipientError) return;
+		// Likewise a spent daily quota: the reply is simply skipped, not an error.
+		if (error instanceof SuppressedRecipientError || error instanceof SendQuotaError) return;
 		throw error;
 	}
 

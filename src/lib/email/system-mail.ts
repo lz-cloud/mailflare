@@ -8,6 +8,7 @@ import type { SystemMailInput } from "@/lib/email/system-mail-types";
 import { getPlatformMailer } from "@/lib/domains/platform";
 import { chooseSystemSender, systemSenderCandidates } from "@/lib/email/system-sender-utils";
 import { mailConnectors } from "@/plugins/generated-mail";
+import { claimSystemSendQuota } from "@/lib/email/send-quota";
 
 /**
  * Mail the application sends on its own behalf (password resets). It goes
@@ -21,6 +22,10 @@ import { mailConnectors } from "@/plugins/generated-mail";
 export async function sendSystemEmail(env: CloudflareEnv, input: SystemMailInput): Promise<boolean> {
 	const sender = await pickSystemSender(env, input.hostname);
 	if (!sender) return false;
+	// System mail is exempt from the user/site sending caps (the gap between
+	// the site cap and the provider's daily limit is reserved for it), but
+	// capped on its own so a password-reset flood cannot drain the quota.
+	if (!(await claimSystemSendQuota(getDb(env)))) return false;
 
 	const from = formatEmailAddress(sender.address, sender.name);
 	await sendThroughProvider(env, await getOutboundProviderConfig(env, from), {
