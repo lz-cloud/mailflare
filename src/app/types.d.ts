@@ -25,7 +25,7 @@ export type HomeAction = {
 
 export type LandingNavItem = {
 	href: string;
-	label: string;
+	labelKey: TranslationKey;
 };
 
 export type SidebarItem = {
@@ -45,5 +45,5 @@ export type MailPreview = {
 
 export type LandingStat = {
 	value: string;
-	label: string;
+	labelKey: TranslationKey;
 };

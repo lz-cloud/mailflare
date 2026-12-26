@@ -2,9 +2,9 @@ import { FileText, Inbox, MailCheck, Send, ShieldAlert, Trash2 } from "@/compone
 import type { HomeAction, LandingNavItem, LandingStat, MailPreview, SidebarItem } from "./types";
 
 export const landingNavItems: LandingNavItem[] = [
-	{ href: "#workflow", label: "Workflow" },
-	{ href: "#domains", label: "Domains" },
-	{ href: "#api", label: "API" },
+	{ href: "#workflow", labelKey: "home.nav.workflow" },
+	{ href: "#domains", labelKey: "domains.title" },
+	{ href: "#api", labelKey: "home.nav.api" },
 ];
 
 export const sidebarItems: SidebarItem[] = [
@@ -47,16 +47,16 @@ export const heroMessages: MailPreview[] = [
 ];
 
 export const inboxStats: LandingStat[] = [
-	{ value: "24ms", label: "routing rule lookup" },
-	{ value: "7", label: "active domains" },
-	{ value: "1.8k", label: "messages tracked this week" },
+	{ value: "24ms", labelKey: "home.stat.routingLookup" },
+	{ value: "7", labelKey: "home.stat.activeDomains" },
+	{ value: "1.8k", labelKey: "home.stat.messagesTracked" },
 ];
 
-export const deliverySignals = [
-	"DNS setup status before mail starts moving",
-	"Mailbox-first routing for support and product teams",
-	"API keys and webhooks managed beside the inbox",
-];
+export const deliverySignalKeys = [
+	"home.signal.dns",
+	"home.signal.routing",
+	"home.signal.api",
+] as const;
 
 export function getHomeActions(isLoggedIn: boolean): HomeAction[] {
 	if (isLoggedIn) {

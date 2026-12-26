@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { heroMessages, sidebarItems } from "./utils";
+import { deliverySignalKeys, heroMessages, inboxStats, landingNavItems, sidebarItems } from "./utils";
 import { Inbox, Mail, Search, ShieldCheck } from "@/components/icons";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/cookies";
@@ -65,7 +65,7 @@ export default async function HomePage() {
         {/* <nav className="hidden items-center gap-6 text-sm font-medium text-neutral-600 md:flex">
 					{landingNavItems.map((item) => (
 						<a key={item.href} href={item.href} className="transition-colors hover:text-neutral-950">
-							{item.label}
+							{t(item.labelKey)}
 						</a>
 					))}
 				</nav> */}
@@ -197,9 +197,9 @@ export default async function HomePage() {
 						</div>
 						<div className="grid gap-4 sm:grid-cols-3">
 							{inboxStats.map((stat) => (
-								<div key={stat.label} className="border-t border-neutral-200 pt-4">
+								<div key={stat.labelKey} className="border-t border-neutral-200 pt-4">
 									<p className="no-font-mono text-2xl font-semibold text-neutral-950">{stat.value}</p>
-									<p className="mt-1 text-sm text-neutral-500">{stat.label}</p>
+									<p className="mt-1 text-sm text-neutral-500">{t(stat.labelKey)}</p>
 								</div>
 							))}
 						</div>
@@ -208,10 +208,10 @@ export default async function HomePage() {
 					<div id="domains" className="rounded-[1.75rem] bg-white p-6 shadow-sm shadow-neutral-200/50">
 						<p className="text-sm font-semibold text-blue-700">Delivery signals</p>
 						<div className="mt-5 space-y-4">
-							{deliverySignals.map((signal) => (
+							{deliverySignalKeys.map((signal) => (
 								<div key={signal} className="flex items-center gap-3 text-sm font-medium text-neutral-700">
 									<CheckCircle2 className="h-5 w-5 text-blue-600" />
-									<span>{signal}</span>
+									<span>{t(signal)}</span>
 								</div>
 							))}
 						</div>

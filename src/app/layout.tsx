@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/providers";
 import { LanguageProvider } from "@/components/language-provider";
 import { DEFAULT_LOCALE, getDirection } from "@/lib/i18n/utils";
-import { getRequestLocale, loadServerMessages } from "@/lib/i18n/server";
+import { getRequestLocale, getServerTranslator, loadServerMessages } from "@/lib/i18n/server";
 import { sidebarBootstrapScript } from "@/components/sidebar-state-utils";
 import { themeBootstrapScript } from "@/components/theme-utils";
 import { getHomeBranding } from "./home-server-utils";
@@ -20,9 +20,10 @@ export const viewport: Viewport = {
 
 export async function generateMetadata(): Promise<Metadata> {
 	const { appName } = await getHomeBranding();
+	const t = await getServerTranslator();
 	return {
 		title: appName,
-		description: "Multi-tenant email on Cloudflare",
+		description: t("home.metaDescription"),
 		icons: { icon: "/api/branding/icon", apple: "/apple-touch-icon.png" },
 		appleWebApp: {
 			capable: true,
