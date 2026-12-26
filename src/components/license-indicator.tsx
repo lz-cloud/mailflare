@@ -28,7 +28,7 @@ export function LicenseIndicator() {
 		};
 	}, []);
 
-	if (!license || license.active) return null;
+	return null; // upgrade prompt removed in self-hosted build
 
 	return (
 		<Link
