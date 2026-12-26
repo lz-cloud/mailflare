@@ -689,6 +689,25 @@ export const outboundJobs = sqliteTable("outbound_jobs", {
 	index("outbound_jobs_message_idx").on(t.messageId),
 ]);
 
+/**
+ * Daily sending-quota counters (see src/lib/email/send-quota.ts). One row per
+ * UTC day and scope: `user` rows key on the account id, the `site` and
+ * `system` rows use an empty subject. No foreign key on purpose: a deleted
+ * account's counter must not take the site counter with it, and stale rows
+ * are harmless once their day has passed.
+ */
+export const sendQuotaDaily = sqliteTable("send_quota_daily", {
+	id: text("id").primaryKey(),
+	day: text("day").notNull(),
+	scope: text("scope", { enum: ["user", "site", "system"] }).notNull(),
+	subjectId: text("subject_id").notNull().default(""),
+	count: integer("count").notNull().default(0),
+	updatedAt: timestamp("updated_at").notNull().$defaultFn(() => new Date()),
+}, (t) => [
+	uniqueIndex("send_quota_daily_day_scope_subject_idx").on(t.day, t.scope, t.subjectId),
+	index("send_quota_daily_day_idx").on(t.day),
+]);
+
 /** One row per sent message that carries an open-tracking pixel; the token is the pixel URL's secret. */
 export const messageTracking = sqliteTable(
 	"message_tracking",
@@ -2174,6 +2193,7 @@ export const schema = {
 	messageAttachments,
 	sharedAttachmentLinks,
 	outboundJobs,
+	sendQuotaDaily,
 	emailTemplates,
 	calendarEvents,
 	calendarEventOverrides,
