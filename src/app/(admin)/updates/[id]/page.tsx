@@ -66,7 +66,7 @@ export default function PluginDetailPage() {
 			{manager.notices}
 			{system.isPending && (
 				<Panel padding="none" className="mt-6 max-w-3xl">
-					<nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-2 border-b border-line px-6 py-3 text-sm">
+					<nav aria-label={t("common.breadcrumb")} className="flex min-w-0 items-center gap-2 border-b border-line px-6 py-3 text-sm">
 						<Button variant="ghost" size="icon" className="h-auto shrink-0 rounded-none text-sm font-medium text-fg-muted hover:bg-transparent hover:text-fg" onClick={() => router.push("/updates")}>{t("system.title")}</Button>
 					</nav>
 					<div className="px-6 py-6"><SkeletonRows /></div>
@@ -75,7 +75,7 @@ export default function PluginDetailPage() {
 			{system.data && !item && !listed && <EmptyState>{t("system.pluginNotFound")}</EmptyState>}
 			{(item || listed) && (
 				<Panel padding="none" className="mt-6 flex h-[calc(100dvh-7.5rem)] max-w-3xl flex-col overflow-hidden">
-					<nav aria-label="Breadcrumb" className="flex shrink-0 min-w-0 items-center gap-2 border-b border-line px-6 py-3 text-sm">
+					<nav aria-label={t("common.breadcrumb")} className="flex shrink-0 min-w-0 items-center gap-2 border-b border-line px-6 py-3 text-sm">
 						<Button variant="ghost" size="icon" className="h-auto shrink-0 rounded-none text-sm font-medium text-fg-muted hover:bg-transparent hover:text-fg" onClick={() => router.push("/updates")}>{t("system.title")}</Button>
 						<ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-fg-muted" />
 						<span className="truncate font-medium text-fg">{name}</span>
