@@ -213,6 +213,7 @@
 	"lib/email/reply-content-utils",
 	"lib/email/scheduled",
 	"lib/email/send",
+	"lib/email/send-quota",
 	"lib/email/sender",
 	"lib/email/sns-max-age",
 	"lib/email/thread-view",
