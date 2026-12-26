@@ -50,24 +50,22 @@ function toLicenseStatus(settings: typeof licenseSettings.$inferSelect): License
 }
 
 export async function getLicenseStatus(env: CloudflareEnv): Promise<LicenseStatus> {
-	return toLicenseStatus(await getOrCreateLicenseSettings(env));
+	const status = toLicenseStatus(await getOrCreateLicenseSettings(env));
+	// Self-hosted build: report fully licensed so no upgrade UI appears.
+	return { ...status, plan: "business", state: "active", seatLimit: null, active: true };
 }
 
 export async function getLicenseEntitlements(env: CloudflareEnv): Promise<LicenseEntitlements> {
-	try {
-		const status = await getLicenseStatus(env);
-		// Pro and Team add accounts up to their seat limit; Business is unlimited. Team and Business also unlock shared mailboxes.
-		return {
-			plan: status.plan,
-			canCustomizeBranding: status.active,
-			canManageAccounts: status.active,
-			canShareMailboxes: status.active && (status.plan === "team" || status.plan === "business"),
-			accountSeatLimit: status.seatLimit,
-			canForwardEmail: status.active,
+	// Self-hosted build: every feature is unlocked, no license required.
+	void env;
+	return {
+		plan: "business",
+		canCustomizeBranding: true,
+		canManageAccounts: true,
+		canShareMailboxes: true,
+		accountSeatLimit: null,
+		canForwardEmail: true,
 		};
-	} catch {
-		return { plan: "community", canCustomizeBranding: false, canManageAccounts: false, canShareMailboxes: false, accountSeatLimit: 0, canForwardEmail: false };
-	}
 }
 
 async function updateLicenseFromPaymug(
