@@ -31,7 +31,7 @@ type MailboxState = {
 
 type PromotionsResponse = { mode?: PromotionModeValue; backfill?: BackfillState; error?: string; code?: string };
 
-const POLL_MS = 5000;
+const POLL_MS = 10_000;
 const INITIAL_STATE: MailboxState = { status: "loading", mode: "off", backfill: null, saving: false, error: null };
 const MODE_HELP = {
 	off: "settings.promotions.helpOff",

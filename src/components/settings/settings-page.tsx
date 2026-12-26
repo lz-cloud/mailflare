@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import { ChevronRight } from "@/components/icons";
 import { Button, Panel, SectionHeading } from "@/design-system";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/language-provider";
 
 export type SettingsCrumb = { label: string; onClick?: () => void };
 
@@ -18,12 +19,13 @@ export const settingsTableClass = "[&_th]:py-3 [&_th]:uppercase [&_td]:py-4 [&_t
  * <SettingsPage crumbs={[{ label: "Credentials", onClick: back }, { label: "New API key" }]}>…</SettingsPage>
  */
 export function SettingsPage({ header, crumbs, actions, headerActions, aside, children, className, sections = false, bare = false }: { /** Replaces the sticky breadcrumb header with one that scrolls with the page. */ header?: ReactNode; crumbs: SettingsCrumb[]; actions?: ReactNode; /** Shown at the right of the header, for a link to a related page. */ headerActions?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string; /** The children are separate `SettingsSection` containers instead of one. */ sections?: boolean; /** No white box around the content, for a page that shows a table. */ bare?: boolean }) {
+	const { t } = useLanguage();
 	const last = crumbs.length - 1;
 	return (
 		<div className="flex flex-1 flex-col pb-4">
 			{header ?? (
 				<header className="z-10 flex items-center gap-4 bg-linear-to-b from-canvas from-75% to-transparent py-4 md:sticky md:top-0">
-					<nav aria-label="Breadcrumb" className="mr-auto flex min-w-0 items-center gap-2">
+					<nav aria-label={t("common.breadcrumb")} className="mr-auto flex min-w-0 items-center gap-2">
 						{crumbs.map((crumb, index) => (
 							<Fragment key={`${index}:${crumb.label}`}>
 								{index > 0 && <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-fg-muted" />}
