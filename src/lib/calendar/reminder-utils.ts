@@ -1,4 +1,5 @@
 import { expandToolEvents } from "./tool-occurrences";
+import { DEFAULT_UI_LOCALE } from "@/lib/i18n/locales";
 import type { calendarEvents } from "@/db/schema";
 
 /** Offsets the event editor offers, in minutes before the start. */
@@ -12,10 +13,10 @@ export function normalizeReminderMinutes(value: unknown): number | null {
 }
 
 /** Push body: when the occurrence starts in the event's zone, then the place if it has one. */
-export function formatReminderBody(startsAt: Date, timeZone: string, location: string): string {
+export function formatReminderBody(startsAt: Date, timeZone: string, location: string, locale: string = DEFAULT_UI_LOCALE): string {
 	let time: string;
 	try {
-		time = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }).format(startsAt);
+		time = new Intl.DateTimeFormat(locale, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }).format(startsAt);
 	} catch {
 		time = startsAt.toISOString();
 	}
