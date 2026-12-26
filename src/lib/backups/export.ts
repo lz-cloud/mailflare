@@ -97,6 +97,9 @@ export const INTERNAL_TABLES = [
 	"push_subscriptions",
 	// Rate limit counters the Vercel runtime creates for itself; they expire within minutes.
 	"vercel_rate_limits",
+	// Daily sending-quota counters; they expire at the UTC day boundary, and
+	// restoring a stale count would block sending for a day already spent.
+	"send_quota_daily",
 	// Import jobs are transient progress records tied to staged objects that a backup does not carry.
 	"import_jobs",
 	// WebAuthn ceremonies, step-up grants and enrolment links are short-lived,
