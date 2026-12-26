@@ -27,6 +27,7 @@ import { findVerifiedSendAs, resolveSendAsRoute } from "@/lib/send-as/service";
 import { assertNoSuppressedRecipients, dropSuppressedRecipients } from "@/lib/deliverability/suppression";
 import { createOutboundFailure } from "@/lib/email/outbound-failure";
 import { rollbackUnqueuedOutbound } from "@/lib/email/outbound-rollback";
+import { reserveSendQuota } from "@/lib/email/send-quota";
 
 export type SendEmailInput = {
 	userId: string;
@@ -137,26 +138,41 @@ export async function sendEmail(
 	const scheduledAt = userScheduledAt ?? (undoSeconds > 0 ? new Date(Date.now() + undoSeconds * 1000) : null);
 	const snippet = buildSnippet(input.text ?? null, input.html ?? null);
 	const toAddr = joinEmailAddressList(to);
-
-	await db.insert(messages).values({
-		id: messageId,
+	// Daily sending quota (Resend free-plan guard): reserved here, after every
+	// validation that can refuse the send for free and before anything is
+	// stored, against the delivery day so scheduled mail counts when it goes
+	// out. Released only if the send never reaches the queue (below); once
+	// queued, the reservation stands even if delivery later fails.
+	const quota = await reserveSendQuota(db, {
 		userId: input.userId,
-		mailboxId: sender.mailboxId,
-		direction: "outbound",
-		fromAddr: sender.fromAddr,
-		toAddr,
-		ccAddr: cc.length ? joinEmailAddressList(cc) : null,
-		bccAddr: bcc.length ? joinEmailAddressList(bcc) : null,
-		subject: input.subject,
-		snippet,
-		textBody: input.text ?? null,
-		htmlBody: input.html ?? null,
-		status: "queued",
-		read: true,
-		threadId: input.threadId ?? null,
-		inReplyTo,
-		references: references.length ? references.join(" ") : null,
+		recipients: to.length + cc.length + bcc.length,
+		deliverAt: scheduledAt ?? new Date(),
 	});
+
+	try {
+		await db.insert(messages).values({
+			id: messageId,
+			userId: input.userId,
+			mailboxId: sender.mailboxId,
+			direction: "outbound",
+			fromAddr: sender.fromAddr,
+			toAddr,
+			ccAddr: cc.length ? joinEmailAddressList(cc) : null,
+			bccAddr: bcc.length ? joinEmailAddressList(bcc) : null,
+			subject: input.subject,
+			snippet,
+			textBody: input.text ?? null,
+			htmlBody: input.html ?? null,
+			status: "queued",
+			read: true,
+			threadId: input.threadId ?? null,
+			inReplyTo,
+			references: references.length ? references.join(" ") : null,
+		});
+	} catch (error) {
+		await quota.release().catch(() => undefined);
+		throw error;
+	}
 	try {
 		const stored = await storeMessageAttachments(env, messageId, attachments, { validate: false });
 		stored.forEach((attachment, index) => {
@@ -166,6 +182,7 @@ export async function sendEmail(
 		});
 	} catch (error) {
 		await db.delete(messages).where(eq(messages.id, messageId));
+		await quota.release().catch(() => undefined);
 		throw error;
 	}
 
@@ -195,7 +212,10 @@ export async function sendEmail(
 			console.error("Outbound queue rollback failed", { messageId, jobId, error: cleanupError });
 			return true;
 		});
-		if (rolledBack) throw error;
+		if (rolledBack) {
+			await quota.release().catch(() => undefined);
+			throw error;
+		}
 	}
 
 	const delivery: PreparedDelivery = {
