@@ -212,12 +212,12 @@ export function stripMarkdownTables(content: string): string {
 }
 
 /** "Just now" within a minute, then minutes, hours, and after a day the full stamp the tooltip always shows. */
-export function agentChatTime(iso: string | undefined, now = Date.now()): { kind: "now" | "minutes" | "hours" | "date"; n?: number; full: string } | null {
+export function agentChatTime(iso: string | undefined, now = Date.now(), locale: string = "en-US"): { kind: "now" | "minutes" | "hours" | "date"; n?: number; full: string } | null {
 	if (!iso) return null;
 	const date = new Date(iso);
 	const time = date.getTime();
 	if (Number.isNaN(time)) return null;
-	const full = `${new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }).format(date)} ${new Intl.DateTimeFormat("en-US", { month: "short" }).format(date)}, ${String(date.getDate()).padStart(2, "0")} ${date.getFullYear()}`;
+	const full = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", month: "short", day: "2-digit", year: "numeric" }).format(date);
 	const seconds = Math.max(0, Math.floor((now - time) / 1000));
 	if (seconds < 60) return { kind: "now", full };
 	if (seconds < 3_600) return { kind: "minutes", n: Math.floor(seconds / 60), full };

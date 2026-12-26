@@ -12,8 +12,8 @@ import { AgentDraftActions, AgentPendingActions, AgentThinking, AgentToolActivit
 import { AgentMarkdown } from "./markdown";
 import { EmailBatchCard } from "./email-batch-card";
 
-function timeLabel(iso: string | undefined, t: Translator) {
-	const time = agentChatTime(iso);
+function timeLabel(iso: string | undefined, t: Translator, locale: string) {
+	const time = agentChatTime(iso, Date.now(), locale);
 	if (!time) return null;
 	if (time.kind === "now") return { label: t("agent.message.justNow"), full: time.full };
 	if (time.kind === "minutes") return { label: t(time.n === 1 ? "agent.message.minuteAgo" : "agent.message.minutesAgo", { n: time.n ?? 0 }), full: time.full };
@@ -23,9 +23,9 @@ function timeLabel(iso: string | undefined, t: Translator) {
 
 /** Time and the buttons under a message. The row keeps its height while hidden, so the chat does not jump. */
 function MessageActions({ align, when, text, busy, canRewrite, onEdit, onRegenerate }: { align: "start" | "end"; when?: string; text: string; busy: boolean; canRewrite?: boolean; onEdit?: () => void; onRegenerate?: () => void }) {
-	const { t } = useLanguage();
+	const { t, locale } = useLanguage();
 	const [copied, setCopied] = useState(false);
-	const time = timeLabel(when, t);
+	const time = timeLabel(when, t, locale);
 	const saved = canRewrite !== false;
 	const copy = () => {
 		if (!text) return;

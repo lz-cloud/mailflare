@@ -206,7 +206,7 @@ export function AgentPanel({ open, fullSize, onClose, onToggleFullSize, variant 
 	useEffect(() => {
 		if (!open || collapsed) return;
 		// A hidden tab does not poll; it catches up as soon as it is looked at again.
-		const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 30_000);
+		const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 60_000);
 		const onVisibilityChange = () => { if (!document.hidden) void refresh(); };
 		document.addEventListener("visibilitychange", onVisibilityChange);
 		return () => {
