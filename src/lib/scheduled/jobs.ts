@@ -22,21 +22,28 @@ import { refreshPlannerStatistics } from "./planner-statistics";
  * `next/headers`; such a job gets its own file (auto-update-job.ts).
  */
 
-/** Every five minutes on Workers and Vercel; every minute when self-hosted, except where marked. */
+/**
+ * Every five minutes on Workers and Vercel; every minute when self-hosted, except where marked.
+ * Free-tier CPU/D1 budget: the 5-minute tick stays for time-sensitive work (calendar reminders,
+ * agent draft recovery, mail polling), but heavy housekeeping is staggered onto one tick in
+ * three (15 minutes), spread across ticks so no single invocation carries all of it. Scheduled
+ * sends do not depend on this cron at all: they ride delayed queue messages.
+ */
 export function frequentJobs(env: CloudflareEnv, now: Date): ScheduledJob[] {
+	const tick = Math.floor(now.getUTCMinutes() / 5) % 3;
 	return [
 		{ name: "Agent maintenance", run: () => runAgentMaintenance(env) },
-		{ name: "Scheduled domain removals", run: () => runDomainDeletions(env, now) },
+		...(tick === 0 ? [{ name: "Scheduled domain removals", run: () => runDomainDeletions(env, now) }] : []),
 		// Each run fetches a bounded slice; the cadence is what keeps the mailbox from being hammered.
 		{ name: "Mail polling", run: async () => { if (await isEmailAppOn(env)) await runMailPolling(env); }, everyFiveMinutes: true },
-		{ name: "Import job sweep", run: () => sweepImportJobs(env, now) },
-		// Takes a small slice per run (one collection, 90 rows), so it runs on every tick.
-		{ name: "DAV change retention", run: () => runDavChangeRetention(env, now) },
+		...(tick === 1 ? [{ name: "Import job sweep", run: () => sweepImportJobs(env, now) }] : []),
+		// Takes a small slice per run (one collection, 90 rows); a 15-minute cadence prunes a third as fast, still far ahead of retention.
+		...(tick === 2 ? [{ name: "DAV change retention", run: () => runDavChangeRetention(env, now) }] : []),
 		// What each app does on a timer (Email, Calendar, Contacts, Drive): only apps that are built and on.
 		{ name: "App jobs", run: () => runAppJobs(env, now, "frequent") },
-		{ name: "App jobs (every five minutes)", run: () => runAppJobs(env, now, "spaced"), everyFiveMinutes: true },
+		...(tick === 0 ? [{ name: "App jobs (spaced)", run: () => runAppJobs(env, now, "spaced"), everyFiveMinutes: true }] : []),
 		{ name: "Plugin jobs", run: () => runPluginCron(env, now, "frequent") },
-		{ name: "Plugin list sync", run: () => syncPluginList(env, now) },
+		...(tick === 2 ? [{ name: "Plugin list sync", run: () => syncPluginList(env, now) }] : []),
 	];
 }
 
