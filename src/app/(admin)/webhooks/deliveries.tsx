@@ -30,7 +30,7 @@ export function WebhookDeliveries({ webhookId }: { webhookId: string }) {
 		queryKey: ["webhook-deliveries", webhookId],
 		queryFn: () => fetchDeliveries(webhookId),
 		// Retries land asynchronously from the queue, so keep the table fresh while it is open.
-		refetchInterval: 15_000,
+		refetchInterval: 30_000,
 	});
 
 	const retry = useMutation({
