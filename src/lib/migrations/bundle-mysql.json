@@ -698,6 +698,13 @@
         "ALTER TABLE `oidc_attempts` ADD CONSTRAINT `oidc_attempts_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;",
         "ALTER TABLE `user_identities` ADD CONSTRAINT `user_identities_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;"
       ]
+    },
+    {
+      "name": "0049_send_quota_daily.sql",
+      "statements": [
+        "CREATE TABLE `send_quota_daily` (\n\t`id` varchar(191) NOT NULL,\n\t`day` varchar(191) NOT NULL,\n\t`scope` varchar(64) NOT NULL,\n\t`subject_id` varchar(191) NOT NULL DEFAULT '',\n\t`count` bigint NOT NULL DEFAULT 0,\n\t`updated_at` bigint NOT NULL,\n\tCONSTRAINT `send_quota_daily_id` PRIMARY KEY(`id`),\n\tCONSTRAINT `send_quota_daily_day_scope_subject_idx` UNIQUE(`day`,`scope`,`subject_id`)\n);",
+        "CREATE INDEX `send_quota_daily_day_idx` ON `send_quota_daily` (`day`);"
+      ]
     }
   ]
 }

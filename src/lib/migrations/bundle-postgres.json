@@ -745,6 +745,14 @@
         "CREATE UNIQUE INDEX \"user_identities_subject_idx\" ON \"user_identities\" USING btree (\"issuer\",\"subject\");",
         "CREATE UNIQUE INDEX \"user_identities_user_issuer_idx\" ON \"user_identities\" USING btree (\"user_id\",\"issuer\");"
       ]
+    },
+    {
+      "name": "0049_send_quota_daily.sql",
+      "statements": [
+        "CREATE TABLE \"send_quota_daily\" (\n\t\"id\" text PRIMARY KEY NOT NULL,\n\t\"day\" text NOT NULL,\n\t\"scope\" text NOT NULL,\n\t\"subject_id\" text DEFAULT '' NOT NULL,\n\t\"count\" bigint DEFAULT 0 NOT NULL,\n\t\"updated_at\" bigint NOT NULL\n);",
+        "CREATE UNIQUE INDEX \"send_quota_daily_day_scope_subject_idx\" ON \"send_quota_daily\" (\"day\",\"scope\",\"subject_id\");",
+        "CREATE INDEX \"send_quota_daily_day_idx\" ON \"send_quota_daily\" (\"day\");"
+      ]
     }
   ]
 }
