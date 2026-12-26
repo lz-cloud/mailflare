@@ -48,4 +48,6 @@ export const locales = {
 
 export type Locale = keyof typeof locales;
 export const DEFAULT_LOCALE = "en" satisfies Locale;
+/** UI language when no valid preference is stored. English stays the bundled catalog and per-key fallback. */
+export const DEFAULT_UI_LOCALE = "zh-CN" satisfies Locale;
 export const supportedLocales = Object.keys(locales) as Locale[];
