@@ -3,12 +3,14 @@ import { PROVIDER_BASE_URLS } from "@/lib/agent/provider-constants";
 import type { AgentProviderPreset } from "@/lib/agent/provider-types";
 import type { AgentAdminForm, AgentAdminModelsResponse, AgentAdminSettingsResponse, AgentEnabledResponse } from "./types";
 
-export const PROVIDER_PRESETS: { id: AgentProviderPreset; label: string }[] = [
+import type { TranslationKey } from "@/lib/i18n/types";
+
+export const PROVIDER_PRESETS: { id: AgentProviderPreset; label?: string; labelKey?: TranslationKey }[] = [
 	{ id: "openai", label: "OpenAI" },
 	{ id: "anthropic", label: "Anthropic" },
 	{ id: "openrouter", label: "OpenRouter" },
 	{ id: "groq", label: "Groq" },
-	{ id: "custom", label: "Custom endpoint" },
+	{ id: "custom", labelKey: "agentAdmin.customEndpoint" },
 ];
 
 export function baseUrlForPreset(preset: AgentProviderPreset, current = "") {
