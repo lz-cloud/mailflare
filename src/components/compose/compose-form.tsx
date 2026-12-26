@@ -495,7 +495,7 @@ export function ComposeForm({
 			return;
 		}
 		let res: Response;
-		let data: SendResult & { error?: string; code?: string; addresses?: string[] };
+		let data: SendResult & { error?: string; code?: string; addresses?: string[]; scope?: string; limit?: number };
 		try {
 			const prepared = await prepareUpload(buildSendFormData({
 				attachments: unsentAttachments,
@@ -515,7 +515,7 @@ export function ComposeForm({
 				followUpDays,
 			}));
 			res = await authFetch("/api/send", { method: "POST", ...prepared });
-			data = (await res.json()) as SendResult & { error?: string; code?: string; addresses?: string[] };
+			data = (await res.json()) as SendResult & { error?: string; code?: string; addresses?: string[]; scope?: string; limit?: number };
 		} catch {
 			setLoading(false);
 			setToast({ type: "error", message: t("compose.error.sendFailed") });
@@ -531,7 +531,9 @@ export function ComposeForm({
 			// A suppressed recipient is the one send error with its own translated sentence.
 			const message = data.code === "SUPPRESSED_RECIPIENT" && data.addresses?.length
 				? t("compose.error.suppressed", { addresses: data.addresses.join(", ") })
-				: data.error ?? t("compose.error.sendFailed");
+				: data.code === "SEND_QUOTA_EXCEEDED" || data.error?.startsWith("Daily sending limit reached")
+					? t(data.scope === "site" || data.error?.includes("this site") ? "compose.error.sendQuotaSite" : "compose.error.sendQuotaUser", { limit: data.limit ?? Number(data.error?.match(/at most (\d+)/)?.[1] ?? 0) })
+					: data.error ?? t("compose.error.sendFailed");
 			setToast({ type: "error", message });
 			return;
 		}

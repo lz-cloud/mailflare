@@ -12,7 +12,7 @@ import { useLanguage } from "@/components/language-provider";
 import { authFetch } from "@/lib/auth/client";
 import { cn } from "@/lib/utils";
 
-const STATUS_POLL_MS = 1000;
+const STATUS_POLL_MS = 2000;
 
 function ComposeNoticeToast({ notice }: { notice: ComposeNotice }) {
 	const [now, setNow] = useState(() => Date.now());
